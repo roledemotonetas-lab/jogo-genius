@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Doando Sorrisos 2026 - Rolê de Motonetas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: manipulation;
+        }
+
+        body {
+            background-color: #0b0b10;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Textos no Topo */
+        .header-container {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .club-subtitle {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 0.85rem;
+            color: #ffcc00;
+            margin-bottom: 4px;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
+        }
+
+        h1 {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.25rem;
+        }
+
+        h1 a {
+            color: #00ffcc;
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 4px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+            transition: color 0.3s ease;
+        }
+
+        h1 a:hover {
+            color: #fff;
+        }
+
+        .scoreboard {
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+        }
+
+        #score {
+            color: #00ffcc;
+            font-weight: bold;
+        }
+
+        /* Container Principal do Jogo com folga para as motonetas externas */
+        .game-container {
+            position: relative;
+            width: 440px;
+            height: 440px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Tabuleiro Grid 3x3 Perfeito */
+        .genius-board {
+            position: relative;
+            width: 340px;
+            height: 340px;
+            background: #000000;
+            border-radius: 50%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 2px;
+            padding: 8px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), inset 0 0 25px rgba(255, 255, 255, 0.05);
+            border: 4px solid #22223b;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .light {
+            opacity: 0.85;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: opacity 0.1s ease, transform 0.3s ease;
+            position: relative;
+        }
+
+        /* 5 Peças Coloridas do Genius */
+        .light-0 { background-color: #660033; grid-column: 1; grid-row: 1; border-top-left-radius: 100%; border-bottom-right-radius: 15px; }
+        .light-1 { background-color: #006644; grid-column: 3; grid-row: 1; border-top-right-radius: 100%; border-bottom-left-radius: 15px; }
+        .light-2 { background-color: #888800; grid-column: 2; grid-row: 2; border-radius: 20px; }
+        .light-3 { background-color: #003388; grid-column: 1; grid-row: 3; border-bottom-left-radius: 100%; border-top-right-radius: 15px; }
+        .light-4 { background-color: #440066; grid-column: 3; grid-row: 3; border-bottom-right-radius: 100%; border-top-left-radius: 15px; }
+
+        /* Estados ativos com brilho neon */
+        .light-0.active { opacity: 1; box-shadow: 0 0 35px #ff3366, inset 0 0 25px #fff; transform: scale(0.97); z-index: 2; background-color: #ff3366; }
+        .light-1.active { opacity: 1; box-shadow: 0 0 35px #00ffcc, inset 0 0 25px #fff; transform: scale(0.97); z-index: 2; background-color: #00ffcc; }
+        .light-2.active { opacity: 1; box-shadow: 0 0 35px #ffff00, inset 0 0 25px #fff; transform: scale(0.97); z-index: 2; background-color: #ffff00; }
+        .light-3.active { opacity: 1; box-shadow: 0 0 35px #3399ff, inset 0 0 25px #fff; transform: scale(0.97); z-index: 2; background-color: #3399ff; }
+        .light-4.active { opacity: 1; box-shadow: 0 0 35px #cc33ff, inset 0 0 25px #fff; transform: scale(0.97); z-index: 2; background-color: #cc33ff; }
+
+        /* Motonetas externas aproximadas dos pontos vermelhos */
+        .scooter-avatar {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.8s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .scooter-top { 
+            top: 48px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            filter: drop-shadow(0 0 10px #ff3366) saturate(2); 
+        }
+        .scooter-left { 
+            top: 50%; 
+            left: 48px; 
+            transform: translateY(-50%); 
+            filter: drop-shadow(0 0 10px #00ffcc) saturate(2); 
+        }
+        .scooter-right { 
+            top: 50%; 
+            right: 48px; 
+            transform: translateY(-50%); 
+            filter: drop-shadow(0 0 10px #ffcc00) saturate(2); 
+        }
+        .scooter-bottom { 
+            bottom: 48px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            filter: drop-shadow(0 0 10px #3399ff) saturate(2); 
+        }
+
+        /* Animações de fuga para fora da tela */
+        .flee-up { animation: escapeUp 1s forwards ease-in; }
+        .flee-left { animation: escapeLeft 1s forwards ease-in; }
+        .flee-right { animation: escapeRight 1s forwards ease-in; }
+        .flee-down { animation: escapeDown 1s forwards ease-in; }
+
+        @keyframes escapeUp {
+            0% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+            20% { transform: translateX(-50%) scale(1.3) rotate(-10deg); }
+            100% { transform: translateX(-50%) translateY(-250px) rotate(540deg) scale(0.2); opacity: 0; }
+        }
+        @keyframes escapeLeft {
+            0% { transform: translateY(-50%) translateX(0) rotate(0deg); }
+            20% { transform: translateY(-50%) scale(1.3) rotate(-15deg); }
+            100% { transform: translateY(-50%) translateX(-250px) rotate(-720deg) scale(0.2); opacity: 0; }
+        }
+        @keyframes escapeRight {
+            0% { transform: translateY(-50%) translateX(0) rotate(0deg); }
+            20% { transform: translateY(-50%) scale(1.3) rotate(15deg); }
+            100% { transform: translateY(-50%) translateX(250px) rotate(720deg) scale(0.2); opacity: 0; }
+        }
+        @keyframes escapeDown {
+            0% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+            20% { transform: translateX(-50%) scale(1.3) rotate(10deg); }
+            100% { transform: translateX(-50%) translateY(250px) rotate(-540deg) scale(0.2); opacity: 0; }
+        }
+
+        .control-panel {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .btn-custom {
+            background: transparent;
+            border: 2px solid #00ffcc;
+            color: #00ffcc;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+            margin: 5px;
+        }
+
+        .btn-custom:active {
+            background: #00ffcc;
+            color: #0b0b10;
+        }
+
+        #status-msg {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: #8888aa;
+            height: 20px;
+        }
+
+        /* Overlay para exibição das imagens iniciais / recuperação com cronômetro interno (12px, topo direito) */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #0b0b10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .image-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        #intro-overlay img {
+            max-width: 95vw;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+            display: block;
+        }
+
+        #intro-timer {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 3px 6px;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 10;
+            letter-spacing: 1px;
+        }
+
+        /* Menu de Fim de Jogo */
+        #gameover-menu {
+            display: none;
+            margin-top: 15px;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tela de Apresentação de Imagens com cronômetro interno (12px, topo direito) -->
+    <div id="intro-overlay" style="display: none;">
+        <div class="image-wrapper">
+            <img id="intro-img" src="" alt="Apresentação">
+            <div id="intro-timer">10</div>
+        </div>
+    </div>
+
+    <div class="header-container">
+        <div class="club-subtitle">Rolê de Motonetas</div>
+        <h1><a href="http://doandosorrisos2026.roledemotonetas.com.br" target="_blank" rel="noopener noreferrer">Doando Sorrisos 2026</a></h1>
+    </div>
+    
+    <div class="scoreboard">Pontuação: <span id="score">0</span></div>
+
+    <div class="game-container">
+        <!-- As 4 Motonetas reposicionadas mais para dentro, alinhadas aos pontos -->
+        <div class="scooter-avatar scooter-top" id="scooter-0">🛵</div>
+        <div class="scooter-avatar scooter-left" id="scooter-1">🛵</div>
+        <div class="scooter-avatar scooter-right" id="scooter-2">🛵</div>
+        <div class="scooter-avatar scooter-bottom" id="scooter-3">🛵</div>
+
+        <div class="genius-board">
+            <div class="light light-0" data-color="0"></div>
+            <div class="light light-1" data-color="1"></div>
+            <div class="light light-2" data-color="2"></div>
+            <div class="light light-3" data-color="3"></div>
+            <div class="light light-4" data-color="4"></div>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <div id="gameover-menu">
+            <button class="btn-custom" id="recover-btn" onclick="startRecoverySequence()">1. Recuperar Vida</button>
+            <button class="btn-custom" id="exit-btn" onclick="exitGame()">2. Sair do Jogo</button>
+        </div>
+        <div id="status-msg">Carregando apresentação...</div>
+    </div>
+
+    <script>
+        const lights = document.querySelectorAll('.light');
+        const scoreDisplay = document.getElementById('score');
+        const statusMsg = document.getElementById('status-msg');
+        const introOverlay = document.getElementById('intro-overlay');
+        const introImg = document.getElementById('intro-img');
+        const introTimer = document.getElementById('intro-timer');
+        const gameOverMenu = document.getElementById('gameover-menu');
+        
+        const scooters = [
+            document.getElementById('scooter-0'), 
+            document.getElementById('scooter-1'), 
+            document.getElementById('scooter-2'), 
+            document.getElementById('scooter-3')  
+        ];
+
+        let sequence = [];
+        let playerSequence = [];
+        let score = 0;
+        let lives = 4; 
+        let isPlaying = false;
+        let playerTurn = false;
+
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        const frequencies = [261.63, 329.63, 392.00, 523.25, 659.25];
+
+        function triggerVibration(duration) {
+            if ("vibrate" in navigator) {
+                navigator.vibrate(duration);
+            }
+        }
+
+        function playTone(index) {
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(frequencies[index], audioCtx.currentTime);
+
+            gainNode.gain.setValueAtTime(0.35, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+            
+            triggerVibration(40);
+        }
+
+        function playErrorSound() {
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(110, audioCtx.currentTime);
+
+            gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.5);
+
+            triggerVibration([300, 100, 300]);
+        }
+
+        // Lógica de Apresentação das Imagens (10 segundos cada: imagem1.jpg, imagem2.jpg, imagem3.jpg)
+        const presentationImages = [
+            { src: 'imagem1.jpg', color: '#ffcc00' },
+            { src: 'imagem2.jpg', color: '#00ffcc' },
+            { src: 'imagem3.jpg', color: '#ff3366' }
+        ];
+        let currentImageIndex = 0;
+        let imageTimerInterval = null;
+        let callbackAfterPresentation = null;
+
+        function runImagePresentation(callback) {
+            callbackAfterPresentation = callback;
+            currentImageIndex = 0;
+            introOverlay.style.display = 'flex';
+            showNextPresentationImage();
+        }
+
+        function showNextPresentationImage() {
+            if (currentImageIndex < presentationImages.length) {
+                const currentData = presentationImages[currentImageIndex];
+                introImg.src = currentData.src;
+                introTimer.style.color = currentData.color;
+                let timeLeft = 10;
+                introTimer.textContent = timeLeft;
+
+                if (imageTimerInterval) clearInterval(imageTimerInterval);
+
+                imageTimerInterval = setInterval(() => {
+                    timeLeft--;
+                    if (timeLeft > 0) {
+                        introTimer.textContent = timeLeft;
+                    } else {
+                        clearInterval(imageTimerInterval);
+                        currentImageIndex++;
+                        showNextPresentationImage();
+                    }
+                }, 1000);
+            } else {
+                introOverlay.style.display = 'none';
+                if (callbackAfterPresentation) callbackAfterPresentation();
+            }
+        }
+
+        // Inicialização automática ao abrir o link
+        window.addEventListener('DOMContentLoaded', () => {
+            runImagePresentation(() => {
+                startGame();
+            });
+        });
+
+        function startGame() {
+            scooters.forEach(s => {
+                s.className = s.className.replace(/flee-(left|right|up|down)/g, '');
+                s.style.opacity = '1';
+            });
+
+            isPlaying = true;
+            sequence = [];
+            playerSequence = [];
+            score = 0;
+            lives = 4;
+            scoreDisplay.textContent = score;
+            gameOverMenu.style.display = 'none';
+            nextRound();
+        }
+
+        function nextRound() {
+            playerSequence = [];
+            scoreDisplay.textContent = score;
+            statusMsg.textContent = "Observe a sequência...";
+            
+            const randomLight = Math.floor(Math.random() * 5);
+            sequence.push(randomLight);
+
+            playSequence();
+        }
+
+        function playSequence() {
+            playerTurn = false;
+            let delay = 650;
+            
+            sequence.forEach((lightIndex, index) => {
+                setTimeout(() => {
+                    activateLight(lightIndex);
+                }, (index + 1) * delay);
+            });
+
+            setTimeout(() => {
+                playerTurn = true;
+                statusMsg.textContent = "Sua vez! Repita a sequência.";
+            }, (sequence.length + 1) * delay);
+        }
+
+        function activateLight(index) {
+            const light = lights[index];
+            light.classList.add('active');
+            playTone(index);
+            setTimeout(() => {
+                light.classList.remove('active');
+            }, 300);
+        }
+
+        lights.forEach(light => {
+            const handleInteraction = (e) => {
+                e.preventDefault();
+                if (!playerTurn || !isPlaying) return;
+
+                const index = parseInt(light.getAttribute('data-color'));
+                playerSequence.push(index);
+                light.classList.add('active');
+                playTone(index);
+                setTimeout(() => light.classList.remove('active'), 200);
+
+                checkPlayerAnswer(playerSequence.length - 1);
+            };
+
+            light.addEventListener('mousedown', handleInteraction);
+            light.addEventListener('touchstart', handleInteraction);
+        });
+
+        function checkPlayerAnswer(currentIndex) {
+            if (playerSequence[currentIndex] !== sequence[currentIndex]) {
+                handleMistake();
+                return;
+            }
+
+            if (playerSequence.length === sequence.length) {
+                playerTurn = false;
+                score++;
+                statusMsg.textContent = "Muito bem! Próxima rodada...";
+                setTimeout(nextRound, 1200);
+            }
+        }
+
+        function handleMistake() {
+            playErrorSound();
+            
+            let scooterIndexToRemove = 4 - lives; 
+            let fleeingScooter = scooters[scooterIndexToRemove];
+
+            if (scooterIndexToRemove === 0) fleeingScooter.classList.add('flee-up');
+            if (scooterIndexToRemove === 1) fleeingScooter.classList.add('flee-left');
+            if (scooterIndexToRemove === 2) fleeingScooter.classList.add('flee-right');
+            if (scooterIndexToRemove === 3) fleeingScooter.classList.add('flee-down');
+
+            lives--;
+
+            if (lives > 0) {
+                playerTurn = false;
+                statusMsg.textContent = `Errou! Uma motoneta fugiu! Tente de novo.`;
+                playerSequence = [];
+                setTimeout(() => {
+                    playSequence();
+                }, 1500);
+            } else {
+                gameOver();
+            }
+        }
+
+        function gameOver() {
+            isPlaying = false;
+            playerTurn = false;
+            statusMsg.textContent = `Fim de jogo! Todas as motonetas fugiram!`;
+            gameOverMenu.style.display = 'flex';
+        }
+
+        function startRecoverySequence() {
+            gameOverMenu.style.display = 'none';
+            statusMsg.textContent = "Carregando recuperação...";
+            runImagePresentation(() => {
+                recoverLife();
+            });
+        }
+
+        function recoverLife() {
+            lives = 1;
+            let scooterIndexToRestore = 3; 
+            let restoringScooter = scooters[scooterIndexToRestore];
+            
+            restoringScooter.className = restoringScooter.className.replace(/flee-(left|right|up|down)/g, '');
+            restoringScooter.style.opacity = '1';
+
+            isPlaying = true;
+            statusMsg.textContent = "Motoneta recuperada! Continuando jogo...";
+            playerSequence = [];
+            setTimeout(() => {
+                playSequence();
+            }, 1200);
+        }
+
+        function exitGame() {
+            statusMsg.textContent = "Jogo encerrado. Obrigado por participar!";
+            gameOverMenu.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
